@@ -1,0 +1,171 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nifleiti Loading</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #000;
+      color: #d8cfa9;
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Spark canvas */
+    #sparkCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    h1 img {
+      width: 180px;
+      height: auto;
+      margin-bottom: 40px;
+    }
+
+    .loader-circle {
+      width: 40px;
+      height: 40px;
+      border: 2px solid #444;
+      border-top: 2px solid #d8cfa9;
+      border-radius: 50%;
+      animation: spin 1.2s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .progress-bar {
+      width: 200px;
+      height: 2px;
+      background-color: #222;
+      margin-top: 10px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .progress-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background-color: #d8cfa9;
+      transition: width 0.2s;
+    }
+
+    .percentage {
+      font-size: 1rem;
+      margin-bottom: 40px;
+    }
+
+    .bottom-text {
+      position: absolute;
+      bottom: 40px;
+      font-size: 0.9rem;
+      color: #c7b88e;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sparkCanvas"></canvas>
+
+  <h1><img src="nifle.jpg" alt="Nifleiti Logo"></h1>
+
+  <div class="loader-circle"></div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="percentage" id="percent">0%</div>
+
+  <div class="bottom-text">🎧 Use headphones for the best experience</div>
+
+  <audio id="loadingMusic" autoplay loop>
+    <source src="audio/nifle.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // ============================
+    // Spark Background Animation
+    // ============================
+    const canvas = document.getElementById('sparkCanvas');
+    const ctx = canvas.getContext('2d');
+    let sparks = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 80; i++) {
+      sparks.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        dx: (Math.random() - 0.5) * 0.6,
+        dy: (Math.random() - 0.5) * 0.6,
+        opacity: Math.random()
+      });
+    }
+
+    function drawSparks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let s of sparks) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 200, ${s.opacity})`;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#fff';
+        ctx.fill();
+
+        s.x += s.dx;
+        s.y += s.dy;
+
+        if (s.x < 0 || s.x > canvas.width) s.dx *= -1;
+        if (s.y < 0 || s.y > canvas.height) s.dy *= -1;
+      }
+      requestAnimationFrame(drawSparks);
+    }
+    drawSparks();
+
+    // ============================
+    // Progress Bar Loader
+    // ============================
+    const fill = document.getElementById('progressFill');
+    const percentText = document.getElementById('percent');
+    let percent = 0;
+
+    const interval = setInterval(() => {
+      percent += 1;
+      fill.style.width = percent + '%';
+      percentText.textContent = percent + '%';
+
+      if (percent >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          window.location.href = "continue.html";
+        }, 500);
+      }
+    }, 40);
+  </script>
+</body>
+</html>
